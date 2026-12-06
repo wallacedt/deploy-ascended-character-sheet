@@ -339,6 +339,11 @@
       font-variant-numeric:tabular-nums;
     }
     .stat-box .subtle,.special-box .force-tag{margin-top:6px}
+    .panel-lift .value{overflow-wrap:anywhere}
+    @media (min-width:1101px){
+      .panel-measures .stats-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .panel-lift .value{font-size:clamp(18px,1.8vw,28px)}
+    }
     .attr-card{
       padding:14px;
       background:
@@ -565,7 +570,7 @@
       width:fit-content;
       box-shadow:inset 0 1px 0 rgba(255,245,221,.06);
     }
-    .learn-check-box span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#d7bd96}
+    .learn-check-box label{margin:0;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#d7bd96}
     .learn-check-value{
       width:72px;
       background:#0f0c09;
@@ -589,6 +594,7 @@
       background:rgba(255,255,255,.03);
     }
     .mastery-chip:hover{border-color:rgba(185,146,74,.55);color:var(--text-bright)}
+    .mastery-number{color:#d7bd96;font-size:10px;white-space:nowrap}
     .inventory-row{
       display:grid;
       grid-template-columns:100px 1.7fr 90px 100px 1.55fr;
@@ -1734,7 +1740,6 @@
 <div class="shell">
   <div class="hero">
     <h1>Ascended Interactive Character Sheet</h1>
-    <p>Authoritative standalone working draft for browser testing.</p>
   </div>
 
   <div class="tabs" id="mainTabs">
@@ -1759,7 +1764,7 @@
           <div><label>Lineage</label><input /></div>
           <div><label>Occupation</label><input /></div>
           <div><label>Family Status</label><input /></div>
-          <div><label>Starting Achievement Level</label><input id="achievementStartingLevel" type="number" min="0" value="0" /></div>
+          <div><label>Starting Achievement Level</label><input id="achievementStartingLevel" type="number" min="0" value="1" /></div>
           <div class="field-emphasis"><label>Achievement Level</label><input id="achievementLevel" readonly value="1" /></div>
           <div><label>Age</label><input /></div>
           <div><label>Height</label><input /></div>
@@ -1782,12 +1787,12 @@
         </div>
         <div class="achievement-panel">
           <h3>Achievement Tracking</h3>
-          <p class="subtle">Track earned, available, applied, and successfully applied Achievement Points. Every 10 successfully applied AP raises Achievement Level by 1.</p>
+          <p class="subtle">Record one tally for significant training progress or a successful AP-funded mastery attempt. Every 10 tallies raises Achievement Level by 1.</p>
           <div class="achievement-grid">
             <div><label>Earned AP</label><input id="achievementEarnedAp" type="number" min="0" value="0" /></div>
             <div><label>Applied AP</label><input id="achievementAppliedAp" type="number" min="0" value="0" /></div>
             <div class="field-emphasis"><label>Available AP</label><input id="achievementAvailableAp" readonly value="0" /></div>
-            <div><label>Successful AP Applied</label><input id="achievementSuccessfulAp" type="number" min="0" value="0" /></div>
+            <div><label>Total Achievement Tallies</label><input id="achievementSuccessfulAp" type="number" min="0" value="0" /></div>
             <div class="field-emphasis"><label>Current Tally</label><input id="achievementTally" readonly value="0 / 10" /></div>
           </div>
         </div>
@@ -1832,8 +1837,8 @@
             <textarea placeholder="Record chosen trait details here. Keep actual weight and ideal weight separate."></textarea>
           </div>
           <div>
-            <label>Rules Reminders</label>
-            <textarea readonly>• A Special Characteristic may be selected more than once.
+            <label for="rulesReminders">Rules Reminders</label>
+            <textarea id="rulesReminders" readonly>• A Special Characteristic may be selected more than once.
 • Wildern required traits count as one of the race’s allowed selections.
 • Magical Force Alignment may be taken more than once, but each selection must align to a different force.
 • Vigilant grants +4 rating to Awareness checks.
@@ -1841,10 +1846,10 @@
 • Hard to Kill grants a size-based Resilience bonus.
 • Dwarves gain +20% to Easy, Burdened, and Over-burdened carrying capacity.
 • Earned AP tracks all AP awarded or granted.
-• Applied AP tracks AP spent on training or Mastery attempts.
+• Applied AP includes training and AP-funded Mastery attempts.
 • Available AP = Earned AP minus Applied AP.
-• Successful AP Applied tracks breakthroughs and learned Masteries.
-• Every 10 Successful AP Applied raises Achievement Level by 1.</textarea>
+• Record one Achievement Tally for significant training progress or a successful AP-funded Mastery attempt.
+• Each new Achievement Level grants a separate free Mastery attempt after a 10-point score increase.</textarea>
           </div>
         </div>
 
@@ -1900,9 +1905,10 @@
         <div class="stats-strip metric-strip">
           <div class="stat-box"><div>Resilience</div><div id="resilienceTotal" class="value">12</div><div class="subtle">Base + bonus + Stamina + Hard to Kill</div></div>
           <div class="stat-box"><div>Karma Rating</div><div id="karmaRatingDisplay" class="value">1</div><div class="subtle">Score ÷ 10 + bonus</div></div>
-          <div class="stat-box"><div>Current Speed</div><div id="currentSpeedDisplay" class="value">0</div><div class="subtle">Speed rating + mod + armor</div></div>
-          <div class="stat-box"><div>Aggression</div><div id="aggressionDisplay" class="value">0</div><div class="subtle">Avg. Speed, Deftness, Valor totals + bonus</div></div>
+          <div class="stat-box"><div>Current Speed</div><div id="currentSpeedDisplay" class="value">0</div><div class="subtle">Speed rating + mod + armor and load adjustments</div></div>
+          <div class="stat-box"><div>Aggression</div><div id="aggressionDisplay" class="value">0</div><div class="subtle">Avg. current Speed, Deftness, and Valor + bonus</div></div>
           <div class="stat-box"><div>Spell Retention Limit</div><div id="spellRetentionLimit" class="value">0</div><div class="subtle">Spell Retention rating + Intelligence total + innate foci</div></div>
+          <div class="stat-box"><div>Ground Hurry</div><div id="groundHurryDisplay" class="value">10 ft</div><div class="subtle">Current Move after load per permitted movement SR</div></div>
         </div>
 
         <div class="grid cols-4 field-grid measure-controls" style="margin-top:16px;">
@@ -1911,7 +1917,7 @@
           <div><label>Karma Score</label><input id="karmaScore" type="number" value="10" /></div>
           <div><label>Karma Bonus</label><input id="karmaBonus" type="number" value="0" /></div>
           <div><label>Movement (Hurry)</label><input id="moveScore" type="number" value="10" /></div>
-          <div><label>Current Move</label><input id="currentMove" type="number" value="10" /></div>
+          <div><label>Current Move before Load</label><input id="currentMove" type="number" value="10" /></div>
           <div><label>Aggression Bonus</label><input id="aggressionBonus" type="number" value="0" /></div>
           <div><label>Ideal Weight</label><input id="idealWeightDerived" type="number" value="150" /></div>
         </div>
@@ -1923,10 +1929,10 @@
             <div class="stat-box"><div>Easy Carry</div><div id="easyCarry" class="value">0</div></div>
             <div class="stat-box"><div>Burdened</div><div id="burdenedCarry" class="value">0</div></div>
             <div class="stat-box"><div>Over-burdened</div><div id="overCarry" class="value">0</div></div>
-            <div class="stat-box"><div>Lift Waist</div><div id="liftWaist" class="value">0</div></div>
+            <div class="stat-box"><div>Lift Mid-height</div><div id="liftWaist" class="value">0</div></div>
             <div class="stat-box"><div>Lift Overhead</div><div id="liftOverhead" class="value">0</div></div>
           </div>
-          <p class="note">Carrying capacity follows the Core Rules structure by current Strength rating. Multipliers are applied to ideal body weight. Dwarves gain +20% to Easy, Burdened, and Over-burdened carrying capacity only.</p>
+          <p class="note">Limits use ideal weight and current Strength and round down to whole pounds or, below 1 lb, whole ounces. Dwarves carry 20% more. One-handed lifts use half the applicable lift limit before rounding.</p>
         </div>
       </div>
     </div>
@@ -1935,6 +1941,13 @@
   <section class="tab-panel" data-panel="skills">
     <div class="panel">
       <h2>Skills</h2>
+      <details class="mastery-help">
+        <summary>Learning a Mastery</summary>
+        <p>Choose a Mastery for a trained skill and meet its requirements before rolling. Use the Rating from that skill’s score. Beat the Mastery’s learning number (LN) and check it off when learned.</p>
+        <p><strong>AP-funded attempt.</strong> During play, spend 1 AP to roll 2d10 + Skill Rating. You can make one AP-funded attempt per award, including any saved AP. A success earns one Achievement Tally.</p>
+        <p><strong>Achievement Level attempt.</strong> At each new level, including Level 1 after both creation awards, add 10 to one skill or Attribute score. Cap an Attribute at its racial maximum. Then roll 2d10 + the updated Skill Rating + 2 for an eligible Mastery. This attempt is free and earns no tally.</p>
+        <p>When building a character above Level 1, each additional starting level also grants one free ordinary Mastery attempt at 2d10 + Skill Rating after applying that level’s creation AP and before taking its level benefits.</p>
+      </details>
       <div class="skills-toolbar" id="skillFilters"></div>
       <div id="skillsContainer"></div>
     </div>
@@ -1957,20 +1970,21 @@
           <div class="stat-box"><div>Armor Weight</div><div id="armorWeightDisplay" class="value">0</div></div>
           <div class="stat-box"><div>Total Weight</div><div id="totalWeight" class="value">0</div></div>
         </div>
-        <div class="text-block" style="margin-top:16px;"><label>Other Weight</label><input id="otherWeight" type="number" value="0" step="0.1" min="0" /></div>
+        <p class="note"><strong>Load Status</strong> <span id="loadStatus" aria-live="polite">Easy</span><br><span id="loadEffects">No penalties.</span></p>
+        <div class="text-block" style="margin-top:16px;"><label>Other Weight</label><input id="otherWeight" type="number" value="0" step="any" min="0" /></div>
       </div>
       <div class="panel panel-armor-summary">
         <h2>Armor Summary</h2>
         <div class="grid cols-4 field-grid armor-summary-grid">
           <div><label>Armor Speed Penalty</label><input id="armorSpeedMod" type="number" value="0" max="0" /></div>
           <div class="field-emphasis"><label>Effective Armor Speed Penalty</label><input readonly id="armorSpeedPenaltyEffective" value="0" /></div>
-          <div><label>Head Weight</label><input class="armor-weight" type="number" value="0" step="0.1" min="0" /></div>
-          <div><label>Torso Weight</label><input class="armor-weight" type="number" value="0" step="0.1" min="0" /></div>
-          <div><label>Arms Weight</label><input class="armor-weight" type="number" value="0" step="0.1" min="0" /></div>
-          <div><label>Legs Weight</label><input class="armor-weight" type="number" value="0" step="0.1" min="0" /></div>
-          <div><label>Shield Weight</label><input class="armor-weight" type="number" value="0" step="0.1" min="0" /></div>
+          <div><label>Head Weight</label><input class="armor-weight" type="number" value="0" step="any" min="0" /></div>
+          <div><label>Torso Weight</label><input class="armor-weight" type="number" value="0" step="any" min="0" /></div>
+          <div><label>Arms Weight</label><input class="armor-weight" type="number" value="0" step="any" min="0" /></div>
+          <div><label>Legs Weight</label><input class="armor-weight" type="number" value="0" step="any" min="0" /></div>
+          <div><label>Shield Weight</label><input class="armor-weight" type="number" value="0" step="any" min="0" /></div>
           <div><label>Armor Notes</label><input /></div>
-          <div class="field-emphasis"><label>Current Speed after Armor</label><input readonly id="currentSpeedReadonly" value="0" /></div>
+          <div class="field-emphasis"><label>Current Speed after Armor and Load</label><input readonly id="currentSpeedReadonly" value="0" /></div>
         </div>
       </div>
     </div>
@@ -2034,7 +2048,7 @@
     <div class="panel panel-inventory-rows" style="margin-top:16px;">
       <h2>Inventory Rows</h2>
       <div id="inventoryRows"></div>
-      <p class="note">Rows count weight only when marked as carried.</p>
+      <p class="note">Enter weight in pounds and count each piece of worn or packed gear once. The load total rounds to the nearest quarter pound.</p>
     </div>
   </section>
 
@@ -2288,33 +2302,10 @@ const ACTION_SCENE_DAMAGE_TYPES = ['Blunt','Slash','Puncture','Energy'];
 const ACTION_SCENE_MELEE_SKILLS = ['Unarmed Strike','Bludgeon','Fencing, Small Blades','Fencing, Large Blades','Polearm','Whip','Shield','Grapple','Net','Unarmed Throw'];
 const ACTION_SCENE_RANGED_SKILLS = ['Archery','Crossbow','Sling','Thrown Weapon','Net'];
 const ACTION_SCENE_DODGE_PRESSURE_RULES = {
-  'Fencing, Large Blades': { mastery: 'Deadly Arc', penalty: 3 },
+  'Fencing, Large Blades': { mastery: 'Deadly Arc', penalty: 3, sweepingOnly: true },
   'Fencing, Small Blades': { mastery: 'Nimble Blade Strike', penalty: 2 },
-  'Polearm': { mastery: 'Nimble Pole Arm Strike', aliases: ['Nimble Pole Arm Strike'], penalty: 3 },
+  'Polearm': { mastery: 'Nimble Pole Arm Strike', penalty: 3 },
   'Unarmed Strike': { mastery: 'Nimble Strike', penalty: 2 }
-};
-const ACTION_SCENE_SKILL_MASTERY_MAP = {
-  'Fencing, Large Blades': [
-    'Deadly Arc',
-    'Quick Reversal',
-    'Skilled Deflection',
-    'Rear Parry'
-  ],
-  'Fencing, Small Blades': [
-    'Nimble Blade Strike',
-    'Off-hand Blade Mastery',
-    'Deflect Missiles'
-  ],
-  'Polearm': [
-    'Nimble Pole Arm Strike',
-    'Skilled Deflection',
-    'Expert Tripper'
-  ],
-  'Unarmed Strike': [
-    'Nimble Strike',
-    'Battle Punch',
-    'Counter Missiles'
-  ]
 };
 const SIZE_RESILIENCE_DEFAULTS = {
   Tiny: 8,
@@ -3104,70 +3095,140 @@ const DIVINE_MANIFESTATION_REFERENCE = {
     ]
   }
 };
+function defineMasteries(...entries){
+  return entries.map(([name, learningNumber, saveName = name]) => ({ name, learningNumber, saveName }));
+}
+
 const SKILL_CATEGORIES = {
   Combat: [
-    { name:'Berserk', stat:['Temperance'], invert:true, masteries:[] },
-    { name:'Chi', stat:['Temperance'], masteries:['Responsive Chi','Countering Chi','Disruptive Chi'] },
-    { name:'Dodge', stat:['Acuity','Speed','Deftness'], mode:'avg3', masteries:['Intuitive Dodge','Reflexive Dodge'] },
-    { name:'Grapple', stat:['Deftness','Strength'], mode:'avg2', masteries:['Control Foe','Takedown','Submission Hold'] },
-    { name:'Mounted Combat', stat:['Intelligence'], masteries:['Lance Charge','Unseat Foe','Defensive Riding'] },
-    { name:'Provoke', stat:['Intelligence','Magnetism'], mode:'avg2', masteries:[] },
-    { name:'Unarmed Strike', stat:['Intelligence','Strength'], mode:'avg2', masteries:['Disarming Strike','Slashing Strike','Piercing Strike','Nimble Strike','Sundering Strike','Battle Punch','Simultaneous Attack and Defend','Counter Missiles'] },
-    { name:'Unarmed Throw', stat:['Intelligence','Strength','Deftness'], mode:'avg3', masteries:['Guided Throw'] },
-    { name:'Archery', stat:['Intelligence','Acuity'], mode:'avg2', masteries:['Fleeting Shot','Many Arrows'] },
-    { name:'Bludgeon', stat:['Strength'], masteries:['Power Stroke'] },
-    { name:'Crossbow', stat:['Intelligence','Acuity'], mode:'avg2', masteries:[] },
-    { name:'Fencing, Large Blades', stat:['Strength'], masteries:['Skilled Deflection','Deadly Arc','Rear Parry','Quick Reversal'] },
-    { name:'Fencing, Small Blades', stat:['Strength'], masteries:['Nimble Blade Strike','Off-hand Blade Mastery','Deflect Missiles'] },
-    { name:'Net', stat:['Intelligence','Strength'], mode:'avg2', masteries:['Quick Snare','Tanglefoot'] },
-    { name:'Polearm', stat:['Strength'], masteries:['Skilled Deflection','Expert Tripper','Nimble Pole Arm Strike'] },
-    { name:'Sling', stat:['Intelligence','Strength'], mode:'avg2', masteries:['Hurling'] },
-    { name:'Shield', stat:['Strength'], masteries:['Shield Deflect','Economy of Motion','Simultaneous Block and Attack','Rear Block'] },
-    { name:'Thrown Weapon', stat:['Intelligence','Acuity','Strength'], mode:'avg3', masteries:['Catch Missiles'] },
-    { name:'Whip', stat:['Intelligence','Strength'], mode:'avg2', masteries:['Snare','Coil','Crack the Whip','Wrapping Strike'] }
+    { name:'Berserk', stat:['Temperance'], invert:true, masteries: [] },
+    { name:'Chi', stat:['Temperance'], masteries: defineMasteries(
+      ['Responsive Chi', 15],
+      ['Countering Chi', 15],
+      ['Disruptive Chi', 20]
+    ) },
+    { name:'Dodge', stat:['Acuity','Speed','Deftness'], mode:'avg3', masteries: defineMasteries(['Intuitive Dodge', 15], ['Reflexive Dodge', 15]) },
+    { name:'Grapple', stat:['Deftness','Strength'], mode:'avg2', masteries: defineMasteries(
+      ['Control Foe', 15],
+      ['Takedown Mastery', 18, 'Takedown'],
+      ['Submission Hold Mastery', 18, 'Submission Hold']
+    ) },
+    { name:'Mounted Combat', stat:['Intelligence'], masteries: defineMasteries(
+      ['Lance Charge', 14],
+      ['Unseat Foe', 16],
+      ['Defensive Riding', 18]
+    ) },
+    { name:'Provoke', stat:['Intelligence','Magnetism'], mode:'avg2', masteries: [] },
+    { name:'Unarmed Strike', stat:['Intelligence','Strength'], mode:'avg2', masteries: defineMasteries(
+      ['Disarming Strike', 15],
+      ['Slashing Strike', 15],
+      ['Piercing Strike', 15],
+      ['Customizable Critical Tables', 15],
+      ['Nimble Strike', 16],
+      ['Sundering Strike', 16],
+      ['Battle Punch', 16],
+      ['Simultaneous Attack and Defend', 16],
+      ['Counter Missiles', 18]
+    ) },
+    { name:'Unarmed Throw', stat:['Intelligence','Strength','Deftness'], mode:'avg3', masteries: defineMasteries(['Guided Throw', 16]) },
+    { name:'Archery', stat:['Intelligence','Acuity'], mode:'avg2', masteries: defineMasteries(['Fleeting Shot', 16], ['Many Arrows', 18]) },
+    { name:'Bludgeon', stat:['Strength'], masteries: defineMasteries(['Power Stroke', 15]) },
+    { name:'Crossbow', stat:['Intelligence','Acuity'], mode:'avg2', masteries: [] },
+    { name:'Fencing, Large Blades', stat:['Strength'], masteries: defineMasteries(
+      ['Skilled Deflection', 12],
+      ['Deadly Arc', 15],
+      ['Rear Parry', 16],
+      ['Quick Reversal', 18]
+    ) },
+    { name:'Fencing, Small Blades', stat:['Strength'], masteries: defineMasteries(
+      ['Nimble Blade Strike', 15],
+      ['Off-hand Blade Mastery', 16],
+      ['Deflect Missiles', 18]
+    ) },
+    { name:'Net', stat:['Intelligence','Strength'], mode:'avg2', masteries: defineMasteries(['Quick Snare', 14], ['Tanglefoot', 16]) },
+    { name:'Polearm', stat:['Strength'], masteries: defineMasteries(
+      ['Skilled Deflection', 12],
+      ['Expert Tripper', 16],
+      ['Nimble Pole Arm Strike', 18]
+    ) },
+    { name:'Sling', stat:['Intelligence','Strength'], mode:'avg2', masteries: defineMasteries(['Hurling', 18]) },
+    { name:'Shield', stat:['Strength'], masteries: defineMasteries(
+      ['Shield Deflect', 12],
+      ['Economy of Motion', 14],
+      ['Simultaneous Block and Attack', 16],
+      ['Rear Block', 16]
+    ) },
+    { name:'Thrown Weapon', stat:['Intelligence','Acuity','Strength'], mode:'avg3', masteries: defineMasteries(['Catch Missiles', 18]) },
+    { name:'Whip', stat:['Intelligence','Strength'], mode:'avg2', masteries: defineMasteries(
+      ['Snare', 15],
+      ['Coil', 15],
+      ['Crack the Whip', 17],
+      ['Wrapping Strike', 18]
+    ) }
   ],
   General: [
-    { name:'Acrobatics', stat:['Deftness','Valor'], mode:'avg2', masteries:['Fleet-footed','Cat-like Balance','Roll with the Punches'] },
-    { name:'Awareness', stat:['Acuity'], masteries:['Investigator','Detail Oriented'] },
-    { name:'Climb', stat:['Strength','Valor'], mode:'avg2', masteries:['Spider Climb','Rapid Ascent'] },
-    { name:'Craft', stat:['Intelligence','Temperance'], mode:'avg2', masteries:['Efficient Production',"Artisan's Touch"] },
-    { name:'Entertaining', stat:['Intelligence','Appearance','Magnetism'], mode:'avg3', masteries:['Enthralling Performance','Virtuoso'] },
-    { name:'Influence', stat:['Intelligence','Appearance','Magnetism'], mode:'avg3', masteries:[] },
-    { name:'Meditate', stat:['Temperance'], masteries:['Epic Resolve','Chi Focus','Mana Focus','Psyche Focus','Resilience Focus'] },
-    { name:'Physical Conditioning', stat:['Stamina'], masteries:['Indomitable Survivor','Tireless Scrapper'] },
-    { name:'Percussion Instruments', stat:['Intelligence','Deftness'], mode:'avg2', masteries:['Soulful Melody','Flawless Recital'] },
-    { name:'String Instruments', stat:['Intelligence','Deftness'], mode:'avg2', masteries:['Soulful Melody','Flawless Recital'] },
-    { name:'Wind Instruments', stat:['Intelligence','Deftness'], mode:'avg2', masteries:['Soulful Melody','Flawless Recital'] },
-    { name:'Spell Retention', stat:['Intelligence'], masteries:['Heroic Focus'] }
+    { name:'Acrobatics', stat:['Deftness','Valor'], mode:'avg2', masteries: defineMasteries(
+      ['Fleet-footed', 14],
+      ['Cat-like Balance', 16],
+      ['Roll with the Punches', 16]
+    ) },
+    { name:'Awareness', stat:['Acuity'], masteries: defineMasteries(['Investigator', 15], ['Detail Oriented', 15]) },
+    { name:'Climb', stat:['Strength','Valor'], mode:'avg2', masteries: defineMasteries(['Spider Climb', 16], ['Rapid Ascent', 18]) },
+    { name:'Craft', stat:['Intelligence','Temperance'], mode:'avg2', masteries: defineMasteries(['Efficient Production', 14], ["Artisan's Touch", 16]) },
+    { name:'Entertaining', stat:['Intelligence','Appearance','Magnetism'], mode:'avg3', masteries: defineMasteries(
+      ['Enthralling Performance', 15],
+      ['Virtuoso', 18]
+    ) },
+    { name:'Influence', stat:['Intelligence','Appearance','Magnetism'], mode:'avg3', masteries: [] },
+    { name:'Meditate', stat:['Temperance'], masteries: defineMasteries(
+      ['Epic Resolve', 14],
+      ['Chi Focus', 16],
+      ['Mana Focus', 15],
+      ['Psyche Focus', 15],
+      ['Resilience Focus', 16]
+    ) },
+    { name:'Physical Conditioning', stat:['Stamina'], masteries: defineMasteries(['Indomitable Survivor', 12], ['Tireless Scrapper', 15]) },
+    { name:'Percussion Instruments', stat:['Intelligence','Deftness'], mode:'avg2', masteries: defineMasteries(['Soulful Melody', 16], ['Flawless Recital', 16]) },
+    { name:'String Instruments', stat:['Intelligence','Deftness'], mode:'avg2', masteries: defineMasteries(['Soulful Melody', 16], ['Flawless Recital', 16]) },
+    { name:'Wind Instruments', stat:['Intelligence','Deftness'], mode:'avg2', masteries: defineMasteries(['Soulful Melody', 16], ['Flawless Recital', 16]) },
+    { name:'Spell Retention', stat:['Intelligence'], masteries: defineMasteries(['Heroic Focus', 15]) }
   ],
   Knowledge: [
-    { name:'Alchemical Lore', stat:['Intelligence'], masteries:['Rapid Concoction','Potent Mixture'] },
-    { name:'Animal/Creature Lore', stat:['Intelligence'], masteries:['Beast Friend','Monster Hunter'] },
-    { name:'Magical Lore', stat:['Intelligence'], masteries:['Primal Conduit','Harmonic Weaver','Unhindered Caster','Wordless Caster'] },
-    { name:'Medical Lore', stat:['Intelligence'], masteries:['Medic',"Surgeon's Hands"] },
-    { name:'Mineral Lore', stat:['Intelligence'], masteries:["Prospector's Eye",'Miner'] },
-    { name:'Poison Lore', stat:['Intelligence'], masteries:['Subtle Application','Antidote Brewer'] },
-    { name:'Read/Write Thapean', stat:['Intelligence'], masteries:['Polyglot',"Scholar's Script"] },
-    { name:'Read/Write Language II', stat:['Intelligence'], masteries:['Polyglot',"Scholar's Script"] },
-    { name:'Speak Thapean', stat:['Intelligence'], masteries:['Mimic','Diplomat'] },
-    { name:'Speak Language II', stat:['Intelligence'], masteries:['Mimic','Diplomat'] },
-    { name:'Weapon Lore', stat:['Intelligence'], masteries:['Tactician'] }
+    { name:'Alchemical Lore', stat:['Intelligence'], masteries: defineMasteries(['Rapid Concoction', 15], ['Potent Mixture', 18]) },
+    { name:'Animal/Creature Lore', stat:['Intelligence'], masteries: defineMasteries(['Beast Friend', 16], ['Monster Hunter', 18]) },
+    { name:'Magical Lore', stat:['Intelligence'], masteries: defineMasteries(
+      ['Primal Conduit', 18],
+      ['Harmonic Weaver', 18],
+      ['Unhindered Caster', 15],
+      ['Wordless Caster', 15]
+    ) },
+    { name:'Medical Lore', stat:['Intelligence'], masteries: defineMasteries(['Medic', 14], ["Surgeon's Hands", 18]) },
+    { name:'Mineral Lore', stat:['Intelligence'], masteries: defineMasteries(["Prospector's Eye', 15], ['Miner", 15]) },
+    { name:'Poison Lore', stat:['Intelligence'], masteries: defineMasteries(['Subtle Application', 16], ['Antidote Brewer', 18]) },
+    { name:'Read/Write Thapean', stat:['Intelligence'], masteries: defineMasteries(['Polyglot', 15], ["Scholar's Script", 18]) },
+    { name:'Read/Write Language II', stat:['Intelligence'], masteries: defineMasteries(['Polyglot', 15], ["Scholar's Script", 18]) },
+    { name:'Speak Thapean', stat:['Intelligence'], masteries: defineMasteries(['Mimic', 16], ['Diplomat', 18]) },
+    { name:'Speak Language II', stat:['Intelligence'], masteries: defineMasteries(['Mimic', 16], ['Diplomat', 18]) },
+    { name:'Weapon Lore', stat:['Intelligence'], masteries: defineMasteries(['Tactician', 12]) }
   ],
   Subterfuge: [
-    { name:'Contortion', stat:['Deftness'], masteries:[] },
-    { name:'Disguise', stat:['Intelligence','Deftness'], mode:'avg2', masteries:['Quick Change','Master of Disguise'] },
-    { name:'Interrogate', stat:['Intelligence','Acuity'], mode:'avg2', masteries:[] },
-    { name:'Nimble Hands', stat:['Intelligence','Deftness'], mode:'avg2', masteries:['Pilfer','Legerdemain'] },
-    { name:'Pick Lock', stat:['Intelligence','Acuity'], mode:'avg2', masteries:['Lock Gum','Trapsmith'] },
-    { name:'Prowling', stat:['Intelligence','Deftness'], mode:'avg2', masteries:['Soft Step','Vanishing Path'] }
+    { name:'Contortion', stat:['Deftness'], masteries: [] },
+    { name:'Disguise', stat:['Intelligence','Deftness'], mode:'avg2', masteries: defineMasteries(['Quick Change', 15], ['Master of Disguise', 18]) },
+    { name:'Interrogate', stat:['Intelligence','Acuity'], mode:'avg2', masteries: [] },
+    { name:'Nimble Hands', stat:['Intelligence','Deftness'], mode:'avg2', masteries: defineMasteries(['Pilfer', 15], ['Legerdemain', 15]) },
+    { name:'Pick Lock', stat:['Intelligence','Acuity'], mode:'avg2', masteries: defineMasteries(['Lock Gum', 15], ['Trapsmith', 18]) },
+    { name:'Prowling', stat:['Intelligence','Deftness'], mode:'avg2', masteries: defineMasteries(['Soft Step', 13], ['Vanishing Path', 17]) }
   ],
   Outdoor: [
-    { name:'Camouflage', stat:['Intelligence'], masteries:[] },
-    { name:'Outdoor Survival/Forage', stat:['Intelligence','Acuity'], mode:'avg2', masteries:[] },
-    { name:'Riding', stat:['Intelligence','Deftness'], mode:'avg2', masteries:['Vaulting Mount/Dismount','Riding Tricks'] },
-    { name:'Set/Make Traps', stat:['Intelligence','Deftness'], mode:'avg2', masteries:[] },
-    { name:'Swim', stat:['Strength','Deftness'], mode:'avg2', masteries:['Strong Swimmer','Deep Diver'] },
-    { name:'Track', stat:['Intelligence','Acuity'], mode:'avg2', masteries:['Expert Tracker'] }
+    { name:'Camouflage', stat:['Intelligence'], masteries: [] },
+    { name:'Outdoor Survival/Forage', stat:['Intelligence','Acuity'], mode:'avg2', masteries: [] },
+    { name:'Riding', stat:['Intelligence','Deftness'], mode:'avg2', masteries: defineMasteries(
+      ['Vaulting Mount/Dismount', 16],
+      ['Riding Tricks', 16]
+    ) },
+    { name:'Set/Make Traps', stat:['Intelligence','Deftness'], mode:'avg2', masteries: [] },
+    { name:'Swim', stat:['Strength','Deftness'], mode:'avg2', masteries: defineMasteries(['Strong Swimmer', 14], ['Deep Diver', 16]) },
+    { name:'Track', stat:['Intelligence','Acuity'], mode:'avg2', masteries: defineMasteries(['Expert Tracker', 15]) }
   ]
 };
 
@@ -3178,7 +3239,6 @@ const skillsContainer = document.getElementById('skillsContainer');
 const inventoryRows = document.getElementById('inventoryRows');
 const skillRefs = [];
 const skillValueStore = {};
-let activeSkillCategory = 'Combat';
 let lastChoiceSignature = '';
 const CHARACTER_SAVE_VERSION = 'Ascended Character Sheet v2';
 const CHARACTER_SAVE_KEY = 'ASCENDED_CHARACTER_SHEET_V2_SAVE';
@@ -3219,7 +3279,7 @@ function setInputValue(id,val){ const el=document.getElementById(id); if(el) el.
 function normalizeAttributeRulesKey(name){ return name === 'Temperance' ? 'Temperance' : name; }
 function getSaveableElements(){
   return [...document.querySelectorAll('input, select, textarea')].filter(el => {
-    if (el.closest('#characterDataPanel')) return false;
+    if (el.id === 'rulesReminders' || el.closest('#characterDataPanel')) return false;
     if (el.type === 'button' || el.type === 'submit' || el.type === 'reset' || el.type === 'file') return false;
     return true;
   });
@@ -3306,10 +3366,6 @@ function assignGeneratedSaveKeys(){
     setGeneratedSaveKey(row.querySelector('[data-skill-mod]'), `skill-${skillKey}-mod`);
     setGeneratedSaveKey(row.querySelector('[data-skill-total]'), `skill-${skillKey}-total`);
     setGeneratedSaveKey(row.querySelector('.learn-check-value'), `skill-${skillKey}-learn-check`);
-    row.querySelectorAll('.mastery-chip').forEach((chip, index) => {
-      const masteryName = chip.textContent.replace(/\s+/g, ' ').trim();
-      setGeneratedSaveKey(chip.querySelector('input[type="checkbox"]'), `skill-${skillKey}-mastery-${slugify(masteryName || String(index + 1))}`);
-    });
   });
 
   document.querySelectorAll('#inventoryRows .inventory-row').forEach((row, index) => {
@@ -3863,8 +3919,8 @@ function getEffectiveArmorPenalty(){
   const strengthReduction = Math.max(0, attrRating('Strength'));
   return Math.min(0, rawArmorPenalty + strengthReduction);
 }
-function getCurrentSpeedTotal(){
-  return attrRating('Speed') + Number(attrRefs['Speed'].mod.value || 0) + getEffectiveArmorPenalty();
+function getCurrentSpeedTotal(load = getLoadStatus(getInventoryWeights().total), armorPenalty = getEffectiveArmorPenalty()){
+  return attrTotal('Speed') + armorPenalty + load.speedPenalty;
 }
 function getArmorProtectionValue(location, damageType){
   return Number(document.querySelector(`[data-armor-location="${location}"][data-armor-type="${damageType}"]`)?.value || 0);
@@ -3879,7 +3935,7 @@ function getSkillDefinition(skillName){
 function getStoredSkillValues(skillName){
   return skillValueStore[skillName] || { score: 0, mod: 0 };
 }
-function getSkillTotalByName(skillName){
+function getSkillTotalByName(skillName, currentSpeed){
   const skill = getSkillDefinition(skillName);
   if (!skill) return 0;
   const stored = getStoredSkillValues(skillName);
@@ -3887,7 +3943,7 @@ function getSkillTotalByName(skillName){
   const specialBonus = getSpecialSkillBonus(skillName);
   const effectiveScore = rawScore + specialBonus;
   const rating = effectiveScore >= 0 ? Math.floor(effectiveScore / 10) : Math.ceil(effectiveScore / 10);
-  const stat = computeSkillStat(skill);
+  const stat = computeSkillStat(skill, currentSpeed);
   const awarenessBonus = skillName === 'Awareness' ? getSpecialCount('Vigilant') * 4 : 0;
   return rating + stat + Number(stored.mod || 0) + awarenessBonus;
 }
@@ -4175,7 +4231,11 @@ function attrTotal(name){
   return attrRating(name) + Number(attrRefs[name].mod.value || 0);
 }
 
-function computeSkillStat(skill){
+function computeSkillStat(skill, currentSpeed){
+  if (skill.name === 'Dodge') {
+    const speed = currentSpeed ?? getCurrentSpeedTotal();
+    return Math.floor((attrTotal('Acuity') + attrTotal('Deftness') + speed) / 3);
+  }
   const totals = skill.stat.map(attr => attrTotal(attr));
   if (skill.invert) return -(totals[0] || 0);
   if (skill.mode === 'avg2') return Math.trunc((totals[0]+totals[1])/2);
@@ -4184,25 +4244,36 @@ function computeSkillStat(skill){
 }
 
 function createSkillUI(){
-  Object.keys(SKILL_CATEGORIES).forEach(cat => {
-    const btn=document.createElement('button');
-    btn.textContent=cat;
-    btn.className=cat===activeSkillCategory?'active':'';
-    btn.onclick=()=>{activeSkillCategory=cat; [...skillFilters.children].forEach(el=>el.classList.toggle('active', el===btn)); renderSkillTables();};
-    skillFilters.appendChild(btn);
-  });
+  for (const category of Object.keys(SKILL_CATEGORIES)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = category;
+    button.dataset.category = category;
+    button.addEventListener('click', () => showSkillCategory(category));
+    skillFilters.appendChild(button);
+  }
   renderSkillTables();
+  showSkillCategory('Combat');
+}
+
+function showSkillCategory(category){
+  for (const button of skillFilters.children) {
+    const active = button.dataset.category === category;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+  for (const panel of skillsContainer.children) {
+    panel.hidden = panel.dataset.category !== category;
+  }
 }
 
 function renderSkillTables(){
-  skillsContainer.innerHTML='';
-  skillRefs.length = 0;
-  const cats=[activeSkillCategory];
-  cats.forEach(cat => {
+  for (const [category, skills] of Object.entries(SKILL_CATEGORIES)) {
     const panel=document.createElement('div');
     panel.className='panel skill-category-panel';
+    panel.dataset.category = category;
     const header=document.createElement('h3');
-    header.textContent=cat;
+    header.textContent=category;
     panel.appendChild(header);
     const tableWrap=document.createElement('div');
     tableWrap.className='table-wrap skill-table-wrap';
@@ -4210,23 +4281,31 @@ function renderSkillTables(){
     table.className='skills-table';
     table.innerHTML=`<thead><tr><th>Skill</th><th>Score</th><th>SC</th><th>Rating</th><th>Stat Mod</th><th>Mod</th><th>Total</th><th>Masteries</th></tr></thead>`;
     const body=document.createElement('tbody');
-    SKILL_CATEGORIES[cat].forEach(skill => {
+    skills.forEach(skill => {
       const row=document.createElement('tr');
       row.className='skill-row';
-      const key=slugify(`${cat}-${skill.name}`);
-      const stored = getStoredSkillValues(skill.name);
+      const key = slugify(`${category}-${skill.name}`);
+      const skillKey = slugify(skill.name);
+      const learnCheckId = `learn-check-${key}`;
+      const masteryControls = skill.masteries.map(({ name, learningNumber, saveName }) => `
+        <label class="mastery-chip">
+          <input type="checkbox" data-mastery-name="${name}" data-save-key="skill-${skillKey}-mastery-${slugify(saveName)}" style="width:auto" />
+          ${name} <span class="mastery-number" title="Learning number">LN ${learningNumber}</span>
+        </label>`).join('');
       row.innerHTML = `<td><div class="skill-name">${skill.name}</div></td>
-        <td><input class="tiny-input" type="number" data-skill-score="${key}" value="${stored.score || 0}" /></td>
+        <td><input class="tiny-input" type="number" data-skill-score="${key}" value="0" /></td>
         <td><input class="tiny-input" type="number" data-skill-special="${key}" value="0" readonly /></td>
         <td><input class="tiny-input" type="number" data-skill-rating="${key}" value="0" readonly /></td>
         <td><input class="tiny-input" type="number" data-skill-stat="${key}" value="0" readonly /></td>
-        <td><input class="tiny-input" type="number" data-skill-mod="${key}" value="${stored.mod || 0}" /></td>
+        <td><input class="tiny-input" type="number" data-skill-mod="${key}" value="0" /></td>
         <td><input class="tiny-input" type="number" data-skill-total="${key}" value="0" readonly /></td>
-        <td><div class="masteries">
-          <div class="learn-check-box"><span>Learn Check</span><input class="learn-check-value" type="number" value="0" /></div>
-          <div class="mastery-help">Each mastery below is independent. Any one may be learned when the learning check is exceeded.</div>
-          <div class="mastery-list">${skill.masteries.length ? skill.masteries.map(m => `<label class="mastery-chip"><input type="checkbox" style="width:auto" /> ${m}</label>`).join('') : '<span class="subtle">No named masteries surfaced yet</span>'}</div>
-        </div></td>`;
+        <td>${masteryControls ? `<div class="masteries">
+          <div class="learn-check-box">
+            <label for="${learnCheckId}">Attempt total</label>
+            <input id="${learnCheckId}" class="learn-check-value" type="number" value="0" />
+          </div>
+          <div class="mastery-list">${masteryControls}</div>
+        </div>` : '<span class="subtle">No named Masteries</span><input class="learn-check-value" type="hidden" value="0" />'}</td>`;
       body.appendChild(row);
       skillRefs.push({
         skill,
@@ -4242,9 +4321,7 @@ function renderSkillTables(){
     tableWrap.appendChild(table);
     panel.appendChild(tableWrap);
     skillsContainer.appendChild(panel);
-  });
-  assignGeneratedSaveKeys();
-  updateSkills();
+  }
 }
 
 function createInventoryRows(){
@@ -4254,7 +4331,7 @@ function createInventoryRows(){
     row.innerHTML=`<div class="inventory-cell inventory-cell--carried"><label>Carried</label><select class="inv-carried"><option value="1">Yes</option><option value="0">No</option></select></div>
       <div class="inventory-cell inventory-cell--name"><label>Item ${i}</label><input class="inv-name" /></div>
       <div class="inventory-cell inventory-cell--qty"><label>Qty</label><input class="inv-qty" type="number" min="0" value="1" /></div>
-      <div class="inventory-cell inventory-cell--weight"><label>Weight</label><input class="inv-weight" type="number" min="0" step="0.1" value="0" /></div>
+      <div class="inventory-cell inventory-cell--weight"><label>Weight</label><input class="inv-weight" type="number" min="0" step="any" value="0" /></div>
       <div class="inventory-cell inventory-cell--desc"><label>Description</label><input class="inv-desc" /></div>`;
     inventoryRows.appendChild(row);
   }
@@ -4358,9 +4435,54 @@ function renderForceAlignmentRows(count, requiredTrait){
   });
 }
 
-function getCarryMultipliersByRace(raceName){
-  if(raceName === 'Dwarf') return {easy:1.2, burdened:1.2, over:1.2, waist:1, overhead:1};
-  return {easy:1, burdened:1, over:1, waist:1, overhead:1};
+// Easy, Burdened, Over-burdened, mid-height lift, and overhead lift.
+const LOAD_AND_LIFT_MULTIPLIERS = {
+  '-5': [0.025, 0.05, 0.10, 0.25, 0.125],
+  '-4': [0.05, 0.10, 0.20, 0.40, 0.20],
+  '-3': [0.08, 0.15, 0.25, 0.50, 0.25],
+  '-2': [0.10, 0.20, 0.30, 0.60, 0.30],
+  '-1': [0.15, 0.25, 0.40, 0.80, 0.40],
+  '0': [0.20, 0.35, 0.50, 1, 0.50],
+  '1': [0.25, 0.40, 0.65, 1.50, 0.75],
+  '2': [0.30, 0.50, 0.80, 2, 1],
+  '3': [0.35, 0.60, 1, 2.50, 1.25],
+  '4': [0.50, 1, 2, 5, 2.50],
+  '5': [1, 2, 4, 10, 5],
+  '6': [2, 4, 8, 20, 10],
+  '7': [4, 8, 16, 40, 20],
+  '8': [8, 16, 32, 80, 40],
+  '9': [16, 32, 64, 160, 80],
+  '10': [32, 64, 128, 320, 160]
+};
+
+function getRaceCarryMultiplier(raceName){
+  return raceName === 'Dwarf' ? 1.2 : 1;
+}
+
+function roundLoadLimit(pounds){
+  const unitsPerPound = pounds < 1 ? 16 : 1;
+  const units = pounds * unitsPerPound;
+  // Correct floating-point roundoff at a whole-pound or whole-ounce threshold.
+  return Math.floor(units + units * Number.EPSILON) / unitsPerPound;
+}
+
+function formatLoadLimit(pounds){
+  return pounds < 1 ? `${pounds * 16} oz` : `${pounds} lb`;
+}
+
+function getLoadAndLiftLimits(){
+  const strength = Math.trunc(attrTotal('Strength'));
+  const tableRating = Math.max(-5, Math.min(10, strength));
+  const scaledWeight = Math.max(0, num('idealWeightDerived')) * 2 ** (strength - tableRating);
+  const carryWeight = scaledWeight * getRaceCarryMultiplier(getCurrentRaceKey());
+  const [easy, burdened, over, midHeight, overhead] = LOAD_AND_LIFT_MULTIPLIERS[tableRating];
+  return {
+    easy: roundLoadLimit(carryWeight * easy),
+    burdened: roundLoadLimit(carryWeight * burdened),
+    over: roundLoadLimit(carryWeight * over),
+    midHeight: roundLoadLimit(scaledWeight * midHeight),
+    overhead: roundLoadLimit(scaledWeight * overhead)
+  };
 }
 
 function updateAchievementTracking(){
@@ -4516,8 +4638,7 @@ function updateSpecialCharacteristics(){
   };
 
   allowed.value = limits[race.value] ?? 0;
-  const carryByRace = getCarryMultipliersByRace(race.value);
-  setText('carryMultiplierDisplay', carryByRace.easy.toFixed(1));
+  setText('carryMultiplierDisplay', getRaceCarryMultiplier(race.value).toFixed(1));
 
   const requirement = requiredTraitForLineage(lineage.value);
   requiredTraitField.value = requirement;
@@ -4556,7 +4677,7 @@ function updateSpecialCharacteristics(){
   renderSpecialChoiceRows();
 }
 
-function updateSkills(){
+function updateSkills(currentSpeed){
   skillRefs.forEach(ref => {
     const rawScore=Number(ref.score.value || 0);
     skillValueStore[ref.skill.name] = {
@@ -4566,7 +4687,7 @@ function updateSkills(){
     const specialBonus=getSpecialSkillBonus(ref.skill.name);
     const effectiveScore=rawScore + specialBonus;
     const rating=effectiveScore >= 0 ? Math.floor(effectiveScore/10) : Math.ceil(effectiveScore/10);
-    const stat=computeSkillStat(ref.skill);
+    const stat=computeSkillStat(ref.skill, currentSpeed);
     const awarenessBonus=ref.skill.name === 'Awareness' ? getSpecialCount('Vigilant') * 4 : 0;
     const total=rating + stat + skillValueStore[ref.skill.name].mod + awarenessBonus;
     ref.special.value = specialBonus;
@@ -4625,16 +4746,19 @@ function updateDerived(){
   const hardToKillBonus=(sizeBonusMap[sizeValue] || 0) * getSpecialCount('Hard to Kill');
   const resilience = num('resilienceBase') + num('resilienceBonus') + attrRating('Stamina') + Number(attrRefs['Stamina'].mod.value || 0) + hardToKillBonus;
   const karmaRating = Math.floor(num('karmaScore') / 10) + num('karmaBonus');
+  const weights = getInventoryWeights();
+  const limits = getLoadAndLiftLimits();
+  const load = getLoadStatus(weights.total, limits);
   const effectiveArmorPenalty = getEffectiveArmorPenalty();
-  const currentSpeed = getCurrentSpeedTotal();
-  const aggression = Math.trunc((attrTotal('Speed') + attrTotal('Deftness') + attrTotal('Valor')) / 3) + num('aggressionBonus');
+  const currentSpeed = getCurrentSpeedTotal(load, effectiveArmorPenalty);
   const spellRetentionSkill = skillRefs.find(s => s.skill.name === 'Spell Retention');
   const spellRetention = (spellRetentionSkill ? Math.trunc(Number(spellRetentionSkill.score.value || 0) / 10) : 0) + attrTotal('Intelligence');
 
   setText('resilienceTotal', resilience);
   setText('karmaRatingDisplay', karmaRating);
   setText('currentSpeedDisplay', currentSpeed);
-  setText('aggressionDisplay', aggression);
+  setText('aggressionDisplay', getAggressionModifier(currentSpeed));
+  setText('groundHurryDisplay', `${load.hurry} ft`);
   setText('spellRetentionLimit', spellRetention);
   setInputValue('currentSpeedReadonly', currentSpeed);
   setInputValue('armorSpeedPenaltyEffective', effectiveArmorPenalty);
@@ -4659,39 +4783,13 @@ function updateDerived(){
   if (manaInput) manaInput.value = Math.min(Number(manaInput.value || 0), manaMax);
   if (psycheInput) psycheInput.value = Math.min(Number(psycheInput.value || 0), psycheMax);
 
-  const strengthBase = Math.max(-10, Math.min(10, attrTotal('Strength')));
-  const selectedRace = document.getElementById('specialRace')?.value || 'Human';
-  const carryMult = getCarryMultipliersByRace(selectedRace);
-  const idealWeight = Math.max(1, num('idealWeightDerived'));
-  const carryTable = {
-    '-10': { easy:0, burdened:0, over:0, waist:1/6, overhead:1/9 },
-    '-9': { easy:0, burdened:0, over:1/9, waist:1/5, overhead:1/7 },
-    '-8': { easy:0, burdened:0, over:1/7, waist:2/7, overhead:1/5 },
-    '-7': { easy:0, burdened:0, over:1/5, waist:3/8, overhead:1/4 },
-    '-6': { easy:0, burdened:1/8, over:3/8, waist:3/4, overhead:1/2 },
-    '-5': { easy:1/8, burdened:1/4, over:3/4, waist:3/2, overhead:1 },
-    '-4': { easy:1/7, burdened:2/7, over:8/9, waist:9/5, overhead:6/5 },
-    '-3': { easy:1/6, burdened:1/3, over:1, waist:2, overhead:7/5 },
-    '-2': { easy:1/5, burdened:2/5, over:6/5, waist:12/5, overhead:8/5 },
-    '-1': { easy:2/9, burdened:4/9, over:4/3, waist:19/7, overhead:9/5 },
-    '0': { easy:1/4, burdened:1/2, over:3/2, waist:3, overhead:2 },
-    '1': { easy:1/3, burdened:2/3, over:2, waist:4, overhead:13/5 },
-    '2': { easy:2/5, burdened:4/5, over:12/5, waist:24/5, overhead:16/5 },
-    '3': { easy:1/2, burdened:1, over:20/7, waist:17/3, overhead:19/5 },
-    '4': { easy:5/9, burdened:10/9, over:10/3, waist:33/5, overhead:22/5 },
-    '5': { easy:5/8, burdened:5/4, over:15/4, waist:15/2, overhead:5 },
-    '6': { easy:3/4, burdened:3/2, over:9/2, waist:9, overhead:6 },
-    '7': { easy:1, burdened:2, over:6, waist:12, overhead:8 },
-    '8': { easy:3/2, burdened:3, over:9, waist:18, overhead:12 },
-    '9': { easy:3, burdened:6, over:18, waist:36, overhead:24 },
-    '10': { easy:6, burdened:12, over:36, waist:72, overhead:48 }
-  };
-  const carry=carryTable[String(strengthBase)] || carryTable['0'];
-  setText('easyCarry', Math.round(idealWeight * carry.easy * carryMult.easy));
-  setText('burdenedCarry', Math.round(idealWeight * carry.burdened * carryMult.burdened));
-  setText('overCarry', Math.round(idealWeight * carry.over * carryMult.over));
-  setText('liftWaist', Math.round(idealWeight * carry.waist * carryMult.waist));
-  setText('liftOverhead', Math.round(idealWeight * carry.overhead * carryMult.overhead));
+  setText('easyCarry', formatLoadLimit(limits.easy));
+  setText('burdenedCarry', formatLoadLimit(limits.burdened));
+  setText('overCarry', formatLoadLimit(limits.over));
+  setText('liftWaist', formatLoadLimit(limits.midHeight));
+  setText('liftOverhead', formatLoadLimit(limits.overhead));
+  updateInventory(weights, load);
+  return currentSpeed;
 }
 
 function createArcaneAlignmentPills(){
@@ -5557,23 +5655,55 @@ function updateArcaneTab(){
   updateArcaneForceAlignmentSummary();
 }
 
-function updateInventory(){
-  const coinValue=(num('cp')/100)+(num('sp')/10)+num('gp')+(num('unicorns')*10);
-  const coinWeight=(num('cp')+num('sp')+num('gp')+num('unicorns'))/50;
-  let invWeight=0;
+function getInventoryWeights(){
+  const coin = (num('cp') + num('sp') + num('gp') + num('unicorns')) / 100;
+  let inventory = 0;
   document.querySelectorAll('.inventory-row').forEach(row => {
-    if(Number(row.querySelector('.inv-carried').value || 0)){
-      invWeight += Number(row.querySelector('.inv-qty').value || 0) * Number(row.querySelector('.inv-weight').value || 0);
+    if (row.querySelector('.inv-carried').value === '1') {
+      inventory += Number(row.querySelector('.inv-qty').value || 0) * Number(row.querySelector('.inv-weight').value || 0);
     }
   });
-  let armorWeight=0;
-  document.querySelectorAll('.armor-weight').forEach(input => armorWeight += Number(input.value || 0));
-  const total=invWeight + coinWeight + armorWeight + num('otherWeight');
+  let armor = 0;
+  document.querySelectorAll('.armor-weight').forEach(input => armor += Number(input.value || 0));
+  const total = Math.round((coin + inventory + armor + num('otherWeight')) * 4) / 4;
+  return { coin, inventory, armor, total };
+}
+
+function getLoadStatus(weight, limits = getLoadAndLiftLimits()){
+  const hurry = Math.max(0, num('currentMove'));
+  if (weight <= limits.easy) {
+    return { name: 'Easy', speedPenalty: 0, hurry, effects: 'No load penalties.' };
+  }
+  if (weight <= limits.burdened) {
+    if (getCurrentRaceKey() === 'Dwarf') {
+      return { name: 'Burdened', speedPenalty: 0, hurry, effects: 'Sturdy Build removes load penalties and fatigue through Burdened.' };
+    }
+    return { name: 'Burdened', speedPenalty: -1, hurry, effects: '−1 current Speed. Check Physical Conditioning each hour to avoid load fatigue.' };
+  }
+  if (weight <= limits.over) {
+    const groundHurry = hurry > 0 ? Math.max(1, Math.floor(hurry / 2)) : 0;
+    return { name: 'Over-burdened', speedPenalty: -2, hurry: groundHurry, effects: '−2 current Speed and half ground Hurry. Check Physical Conditioning each minute to avoid load fatigue.' };
+  }
+  if (weight <= limits.midHeight) {
+    return { name: 'Maximum Lift', speedPenalty: 0, hurry: 0, effects: 'Stay in place while supporting the load. Check Physical Conditioning each Sequenced Phase to avoid load fatigue.' };
+  }
+  return { name: 'Beyond Lift Capacity', speedPenalty: 0, hurry: 0, effects: 'The load exceeds the maximum mid-height lift.' };
+}
+
+function updateInventory(weights, load){
+  const coinValue = num('cp') / 100 + num('sp') / 10 + num('gp') + num('unicorns') * 10;
   setText('totalCoinValue', coinValue.toFixed(2));
-  setText('coinWeight', coinWeight.toFixed(2));
-  setText('inventoryWeight', invWeight.toFixed(2));
-  setText('armorWeightDisplay', armorWeight.toFixed(2));
-  setText('totalWeight', total.toFixed(2));
+  setText('coinWeight', weights.coin.toFixed(2));
+  setText('inventoryWeight', weights.inventory.toFixed(2));
+  setText('armorWeightDisplay', weights.armor.toFixed(2));
+  setText('totalWeight', weights.total.toFixed(2));
+  const loadStatus = document.getElementById('loadStatus');
+  if (loadStatus.textContent !== load.name) loadStatus.textContent = load.name;
+  const overlandCategory = { Burdened: 'Easy', 'Over-burdened': 'Burdened' }[load.name];
+  const overlandNote = document.getElementById('wildernLineage').value === 'Equine' && overlandCategory
+    ? ` Burden Bearer treats this load as ${overlandCategory} during overland travel.`
+    : '';
+  setText('loadEffects', `${load.effects}${overlandNote}`);
 }
 
 function actionSceneSkillOptions(skillNames){
@@ -5613,6 +5743,7 @@ function createActionSceneWeaponRow(kind, index){
           <label class="weapon-pill"><input type="checkbox" data-field="offhand" /> Off-hand</label>
           ${melee ? '<label class="weapon-pill"><input type="checkbox" data-field="twohanded" /> 2H</label>' : ''}
           <label class="weapon-pill"><input type="checkbox" data-field="multiple-attacks" /> Multiple Attacks This Phase</label>
+          ${melee ? '<label class="weapon-pill"><input type="checkbox" data-field="sweeping-attack" /> Sweeping Attack This Phase</label>' : ''}
         </div>
       </div>
 
@@ -5640,7 +5771,7 @@ function createActionSceneWeaponRow(kind, index){
         ${attacks}
       </div>
       <div class="weapon-mastery-panel">
-        <div class="weapon-mastery-header">Combat Options</div>
+        <div class="weapon-mastery-header">Learned Masteries</div>
         <div class="weapon-mastery-list" data-field="mastery-list"></div>
       </div>
     </div>
@@ -5697,7 +5828,7 @@ function createActionSceneUI(){
             <span id="actionSceneSupernaturalOptions" class="value">Mana 0/0 | Aspect 0/0 | Psyche 0/0</span>
           </div>
         </div>
-        <p class="subtle helper-note">Action Rating remains manual in this pass. Pool spending, dodge pressure, and hit-location incapacitation countdowns update automatically from your current tracker entries. Dodge vs non-thrown ranged attacks uses half Dodge skill rating only when Dodge skill rating is 5 or higher.</p>
+        <p class="subtle helper-note">Enter Action Rating manually. Pool spending, Dodge, and hit-location countdowns update from your entries. At Dodge Skill Rating 5 or higher, non-thrown ranged attacks use half the remaining Dodge, rounded down.</p>
       </div>
 
       <div class="action-type-panel">
@@ -5713,7 +5844,7 @@ function createActionSceneUI(){
       <div class="weapon-section">
         <div class="weapon-section-header">
           <h3>Melee Weapons</h3>
-          <div class="subtle">Starting pool uses skill total + aggression modifier - multi-attack-type penalty - off-hand penalty.</div>
+          <div class="subtle">Starting pool uses skill total + aggression modifier - multiple attack type penalty - any off-hand penalty.</div>
         </div>
         <div class="weapon-grid" id="actionSceneMeleeWeapons">
           ${Array.from({ length: ACTION_SCENE_MELEE_ROWS }, (_, index) => createActionSceneWeaponRow('melee', index)).join('')}
@@ -5780,13 +5911,8 @@ function getActionSceneFieldChecked(container, field){
   return !!container.querySelector(`[data-field="${field}"]`)?.checked;
 }
 
-function getAggressionModifier(){
-  return Math.trunc((attrTotal('Speed') + attrTotal('Deftness') + attrTotal('Valor')) / 3) + num('aggressionBonus');
-}
-
-function getBaseDodgeRating(){
-  const baseDodge = getSkillTotalByName('Dodge') + attrTotal('Acuity') + attrTotal('Deftness') + getCurrentSpeedTotal();
-  return Math.max(0, baseDodge);
+function getAggressionModifier(currentSpeed = getCurrentSpeedTotal()){
+  return Math.floor((currentSpeed + attrTotal('Deftness') + attrTotal('Valor')) / 3) + num('aggressionBonus');
 }
 
 function getDodgeSkillRatingOnly(){
@@ -5797,11 +5923,6 @@ function getDodgeSkillRatingOnly(){
   const specialBonus = getSpecialSkillBonus('Dodge');
   const effectiveScore = rawScore + specialBonus;
   return effectiveScore >= 0 ? Math.floor(effectiveScore / 10) : Math.ceil(effectiveScore / 10);
-}
-
-function getNonThrownRangedDodgeReduction(){
-  const dodgeRating = getDodgeSkillRatingOnly();
-  return dodgeRating >= 5 ? Math.floor(dodgeRating / 2) : 0;
 }
 
 function getActionSceneAttackTypeCounts(){
@@ -5821,57 +5942,47 @@ function getMultipleAttackTypePenalty(){
   return getActionSceneAttackTypeCounts().penalty;
 }
 
-function getMasteryCheckboxByName(skillName, masteryName){
-  const skillRow = [...document.querySelectorAll('.skill-row')].find(row => {
-    return row.querySelector('.skill-name')?.textContent?.trim() === skillName;
-  });
-  if (!skillRow) return null;
-
-  return [...skillRow.querySelectorAll('.mastery-chip')].find(chip => {
-    const chipText = chip.textContent.replace(/\s+/g, ' ').trim();
-    return chipText === masteryName;
-  })?.querySelector('input[type="checkbox"]') || null;
+function characterHasMastery(skillName, masteryName){
+  const skillRow = skillRefs.find(({ skill }) => skill.name === skillName)?.score.closest('.skill-row');
+  return !!skillRow?.querySelector(`[data-mastery-name="${CSS.escape(masteryName)}"]`)?.checked;
 }
 
-function characterHasMastery(skillName, masteryName, aliases = []){
-  const names = [masteryName, ...aliases];
-  return names.some(name => !!getMasteryCheckboxByName(skillName, name)?.checked);
+function hasOffhandBladeMastery(row, skillName){
+  return skillName === 'Fencing, Small Blades' &&
+    getActionSceneFieldChecked(row, 'offhand') &&
+    characterHasMastery(skillName, 'Off-hand Blade Mastery');
 }
 
-function getActionSceneDodgePressureRuleForSkill(skillName){
+function getWeaponDodgePressureRule(skillName, multipleAttacks, sweepingAttack){
   const rule = ACTION_SCENE_DODGE_PRESSURE_RULES[skillName];
-  if (!rule) return null;
-  if (!characterHasMastery(skillName, rule.mastery, rule.aliases || [])) return null;
+  if (!rule || (!multipleAttacks && !sweepingAttack) || (multipleAttacks && rule.sweepingOnly)) return null;
+  if (!characterHasMastery(skillName, rule.mastery)) return null;
   return rule;
 }
 
-function getMultipleAttackDodgePressureData(){
+function getActionSceneDodgePressure(){
   const basePenalty = 5;
-  const attackingRows = getActionSceneWeaponRows().filter(row => getActionSceneFieldChecked(row, 'multiple-attacks'));
-  if (!attackingRows.length) {
-    return { active: false, penalty: 0, basePenalty, reductions: [] };
+  let penalty = 0;
+  let hasMultipleAttacks = false;
+  let hasSweepingAttack = false;
+  const masteryNames = new Set();
+
+  for (const row of getActionSceneWeaponRows()) {
+    const multipleAttacks = getActionSceneFieldChecked(row, 'multiple-attacks');
+    const sweepingAttack = getActionSceneFieldChecked(row, 'sweeping-attack');
+    if (!multipleAttacks && !sweepingAttack) continue;
+
+    hasMultipleAttacks ||= multipleAttacks;
+    hasSweepingAttack ||= sweepingAttack;
+    const skillName = row.querySelector('[data-field="skill"]')?.value || '';
+    const rule = getWeaponDodgePressureRule(skillName, multipleAttacks, sweepingAttack);
+    // A phase uses one Dodge penalty, even if several attacks cause it.
+    penalty = Math.max(penalty, rule?.penalty ?? basePenalty);
+    if (rule) masteryNames.add(rule.mastery);
   }
 
-  const reductions = attackingRows.map(row => {
-    const skillName = row.querySelector('[data-field="skill"]')?.value || '';
-    const rule = getActionSceneDodgePressureRuleForSkill(skillName);
-    return {
-      skillName,
-      mastery: rule?.mastery || '',
-      penalty: rule ? rule.penalty : basePenalty,
-      reduced: !!rule
-    };
-  });
-
-  const hasUnreduced = reductions.some(entry => !entry.reduced);
-  const penalty = hasUnreduced
-    ? basePenalty
-    : Math.max(...reductions.map(entry => entry.penalty));
-  return { active: true, penalty, basePenalty, reductions };
-}
-
-function getSharedMultipleAttackDodgePenalty(){
-  return getMultipleAttackDodgePressureData().penalty;
+  const attackTypes = [hasMultipleAttacks && 'Multiple Attacks', hasSweepingAttack && 'Sweeping Attack'].filter(Boolean);
+  return { penalty, basePenalty, attackTypes: attackTypes.join(' and '), masteryNames: [...masteryNames] };
 }
 
 function isActionSceneWeaponConsidered(row){
@@ -5883,37 +5994,26 @@ function isActionSceneWeaponConsidered(row){
   return used || !!name || !!skill || poolStart !== 0;
 }
 
-function getActionSceneInsightData(){
+function getActionSceneInsightData(dodgePressure){
   const consideredRows = getActionSceneWeaponRows().filter(isActionSceneWeaponConsidered);
   const remainingPools = consideredRows.map(row => Number(row.querySelector('[data-field="pool-remaining"]')?.value || 0));
   const highestPool = remainingPools.length ? Math.max(...remainingPools) : 0;
 
   const flaggingPenalty = Number(document.getElementById('actionSceneFlaggingPenalty')?.value || 0);
-  const multipleAttackPressure = getMultipleAttackDodgePressureData();
-  const appliedDodgePenalty = multipleAttackPressure.penalty;
-  const dodgeCap = multipleAttackPressure.basePenalty;
+  const appliedDodgePenalty = dodgePressure.penalty;
+  const dodgeCap = dodgePressure.basePenalty;
   const pressureParts = [];
-  if (flaggingPenalty) pressureParts.push(`Flagging -${Math.abs(flaggingPenalty)}`);
-  if (multipleAttackPressure.active) {
-    const appliedReduced = appliedDodgePenalty < multipleAttackPressure.basePenalty;
-    pressureParts.push(`Multiple Attacks -${appliedDodgePenalty}${appliedReduced ? ' reduced' : ''}`);
-  }
-
   const penaltySourceParts = [];
-  if (flaggingPenalty) penaltySourceParts.push(`Flagging -${Math.abs(flaggingPenalty)}`);
-  if (multipleAttackPressure.active) {
-    const reducingEntries = multipleAttackPressure.reductions.filter(entry => entry.reduced);
-    const hasUnreduced = multipleAttackPressure.reductions.some(entry => !entry.reduced);
-
-    if (hasUnreduced) {
-      penaltySourceParts.push('Multiple Attacks');
-    } else if (reducingEntries.length === 1) {
-      penaltySourceParts.push(`Multiple Attacks; ${reducingEntries[0].mastery} cap applied`);
-    } else if (reducingEntries.length > 1) {
-      penaltySourceParts.push('Multiple Attacks; mixed mastery caps');
-    } else {
-      penaltySourceParts.push('Multiple Attacks');
-    }
+  if (flaggingPenalty) {
+    pressureParts.push(`Flagging -${Math.abs(flaggingPenalty)}`);
+    penaltySourceParts.push('Flagging');
+  }
+  if (dodgePressure.attackTypes) {
+    const reduced = appliedDodgePenalty < dodgeCap;
+    pressureParts.push(`${dodgePressure.attackTypes} -${appliedDodgePenalty}`);
+    penaltySourceParts.push(reduced
+      ? `${dodgePressure.attackTypes} (${dodgePressure.masteryNames.join(', ')})`
+      : dodgePressure.attackTypes);
   }
 
   const manaCurrent = Number(document.getElementById('manaCurrentArcane')?.value || 0);
@@ -5942,8 +6042,8 @@ function setActionSceneInsightState(cardId, state){
   if (state) card.classList.add(state);
 }
 
-function updateActionSceneInsights(){
-  const data = getActionSceneInsightData();
+function updateActionSceneInsights(dodgePressure){
+  const data = getActionSceneInsightData(dodgePressure);
   setText('actionSceneHighestPool', data.highestPool);
   setText('actionSceneActivePressure', data.activePressure);
   setText('actionSceneDodgeCap', data.dodgeCap);
@@ -5964,12 +6064,12 @@ function updateActionSceneInsights(){
   setActionSceneInsightState('actionSceneSupernaturalOptionsCard', data.supernaturalAllEmpty || data.supernaturalNoneCurrent ? 'is-caution' : 'is-good');
 }
 
-function getStartingPoolForWeaponRow(row){
+function getStartingPoolForWeaponRow(row, aggression = getAggressionModifier()){
   const skillName = row.querySelector('[data-field="skill"]')?.value || '';
   if (!skillName) return 0;
   const skillTotal = getSkillTotalByName(skillName);
-  // Starting attack pool formula: skill total + aggression modifier - multiple attack type penalty - off-hand penalty.
-  return skillTotal + getAggressionModifier() - getMultipleAttackTypePenalty() - (getActionSceneFieldChecked(row, 'offhand') ? 2 : 0);
+  const offhandPenalty = getActionSceneFieldChecked(row, 'offhand') && !hasOffhandBladeMastery(row, skillName) ? 2 : 0;
+  return skillTotal + aggression - getMultipleAttackTypePenalty() - offhandPenalty;
 }
 
 function getAttackPenaltyForNumber(attackNumber, enabled){
@@ -5992,38 +6092,27 @@ function updateWeaponMasteryPanel(row){
   const skillName = row.querySelector('[data-field="skill"]')?.value || '';
   const container = row.querySelector('[data-field="mastery-list"]');
   if (!container) return;
+  container.closest('.weapon-mastery-panel').hidden = !skillName;
 
-  const masteries = ACTION_SCENE_SKILL_MASTERY_MAP[skillName] || [];
-
+  const masteries = getSkillDefinition(skillName)?.masteries || [];
+  const learned = masteries.filter(mastery => characterHasMastery(skillName, mastery.name));
   const multipleAttacks = getActionSceneFieldChecked(row, 'multiple-attacks');
+  const sweepingAttack = getActionSceneFieldChecked(row, 'sweeping-attack');
+  const dodgeRule = getWeaponDodgePressureRule(skillName, multipleAttacks, sweepingAttack);
+  const ignoresOffhand = hasOffhandBladeMastery(row, skillName);
 
-  container.innerHTML = masteries.length
-    ? masteries.map(name => {
-        const affectsMultiple =
-          name === 'Deadly Arc' ||
-          name === 'Nimble Blade Strike' ||
-          name === 'Nimble Pole Arm Strike' ||
-          name === 'Nimble Strike';
-        const rule = ACTION_SCENE_DODGE_PRESSURE_RULES[skillName];
-        const active =
-          multipleAttacks &&
-          rule &&
-          name === rule.mastery &&
-          characterHasMastery(skillName, name);
-
-        return `
-          <div class="weapon-mastery-chip ${active ? 'active' : ''}">
-            ${name}
-          </div>
-        `;
+  container.innerHTML = learned.length
+    ? learned.map(({ name }) => {
+        const applied = name === dodgeRule?.mastery || (name === 'Off-hand Blade Mastery' && ignoresOffhand);
+        return `<div class="weapon-mastery-chip ${applied ? 'active' : ''}">${name}</div>`;
       }).join('')
-    : `<span class="subtle">No combat masteries surfaced</span>`;
+    : '<span class="subtle">No learned masteries for this skill.</span>';
 }
 
-function updateActionSceneWeaponRow(row){
+function updateActionSceneWeaponRow(row, aggression){
   const melee = row.dataset.weaponKind === 'melee';
   const weaponBonus = getActionSceneFieldNumber(row, 'weapon-bonus');
-  const startingPool = getStartingPoolForWeaponRow(row);
+  const startingPool = getStartingPoolForWeaponRow(row, aggression);
   const resolvedParry = melee ? getActionSceneFieldNumber(row, 'parry-used') : 0;
   const multipleAttacksThisPhase = getActionSceneFieldChecked(row, 'multiple-attacks');
 
@@ -6037,7 +6126,7 @@ function updateActionSceneWeaponRow(row){
     if (attackRow) {
       attackRow.classList.toggle('action-scene-hidden', attackNumber > 1 && !multipleAttacksThisPhase);
     }
-    const enabled = attackNumber === 1 ? true : getActionSceneFieldChecked(row, `attack-${attackNumber}-enabled`);
+    const enabled = attackNumber === 1 || (multipleAttacksThisPhase && getActionSceneFieldChecked(row, `attack-${attackNumber}-enabled`));
     const allocation = enabled ? getActionSceneFieldNumber(row, `attack-${attackNumber}-allocated`) : 0;
     const poolTax = enabled ? Math.abs(getAttackPenaltyForNumber(attackNumber, true)) : 0;
     const penaltyField = row.querySelector(`[data-field="attack-${attackNumber}-penalty"]`);
@@ -6110,25 +6199,25 @@ function updateActionSceneHitLocations(){
   });
 }
 
-function updateActionSceneTab(){
+function updateActionSceneTab(currentSpeed = getCurrentSpeedTotal()){
   if (!document.getElementById('actionSceneMount')) return;
 
   const attackTypeCounts = getActionSceneAttackTypeCounts();
   const flaggingPenalty = num('actionSceneFlaggingPenalty');
-  const sharedMultipleAttackPenalty = getSharedMultipleAttackDodgePenalty();
-  const meleeDodge = Math.max(0, getBaseDodgeRating() - flaggingPenalty - sharedMultipleAttackPenalty);
-  const rangedDodgeBase = getNonThrownRangedDodgeReduction();
-  const rangedDodge = Math.max(0, rangedDodgeBase - flaggingPenalty - sharedMultipleAttackPenalty);
+  const dodgePressure = getActionSceneDodgePressure();
+  const aggression = getAggressionModifier(currentSpeed);
+  const meleeDodge = Math.max(0, getSkillTotalByName('Dodge', currentSpeed) - flaggingPenalty - dodgePressure.penalty);
+  const rangedDodge = getDodgeSkillRatingOnly() >= 5 ? Math.floor(meleeDodge / 2) : 0;
 
   setInputValue('actionSceneAttackTypeCount', attackTypeCounts.totalTypes);
   setInputValue('actionSceneAttackTypePenalty', attackTypeCounts.penalty);
-  setInputValue('actionSceneAggression', getAggressionModifier());
+  setInputValue('actionSceneAggression', aggression);
   setInputValue('actionSceneMeleeDodge', meleeDodge);
   setInputValue('actionSceneRangedDodge', rangedDodge);
 
-  getActionSceneWeaponRows().forEach(updateActionSceneWeaponRow);
+  getActionSceneWeaponRows().forEach(row => updateActionSceneWeaponRow(row, aggression));
   updateActionSceneHitLocations();
-  updateActionSceneInsights();
+  updateActionSceneInsights(dodgePressure);
 }
 
 function resetForNewSequencedPhase(){
@@ -6141,10 +6230,9 @@ function resetForNewSequencedPhase(){
   });
 
   getActionSceneWeaponRows().forEach(row => {
-    const usedField = row.querySelector('[data-field="used"]');
-    const multiAttackField = row.querySelector('[data-field="multiple-attacks"]');
-    if (usedField) usedField.checked = false;
-    if (multiAttackField) multiAttackField.checked = false;
+    row.querySelectorAll('[data-field="used"], [data-field="multiple-attacks"], [data-field="sweeping-attack"]').forEach(field => {
+      field.checked = false;
+    });
 
     for (let attackNumber = 1; attackNumber <= ACTION_SCENE_MAX_ATTACKS; attackNumber++) {
       const allocationField = row.querySelector(`[data-field="attack-${attackNumber}-allocated"]`);
@@ -6179,13 +6267,12 @@ function resetForNewSequencedPhase(){
 function updateAll(){
   syncIdentityRaceDisplay();
   updateSpecialCharacteristics();
-  updateSkills();
-  updateDerived();
+  const currentSpeed = updateDerived();
+  updateSkills(currentSpeed);
   updateDivineTab();
   updatePsionicTab();
   updateArcaneTab();
-  updateInventory();
-  updateActionSceneTab();
+  updateActionSceneTab(currentSpeed);
   applyValidationLayer();
   updateAchievementTracking();
 }
@@ -6195,8 +6282,7 @@ function attachListeners(){
     if (e.target.closest('#characterDataPanel')) return;
 
     if (e.target.closest('#specialChoiceRows')) {
-      updateSkills();
-      updateDerived();
+      updateSkills(updateDerived());
       return;
     }
 
